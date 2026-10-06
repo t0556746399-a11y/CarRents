@@ -1,0 +1,20 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+bin/
+obj/
+packages/
+
+# Local databases (contain real data)
+*.mdf
+*.ldf
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Secrets
+.env
+appsettings.json

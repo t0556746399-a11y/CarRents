@@ -34,7 +34,7 @@ export class CustomerService {
   }
 
   login(email: string, pass: string): Observable<customer> {
-    return this.http.get<customer>(`${this.urlCustomer}/login?email=${email}&password=${pass}`);
+    return this.http.post<customer>(`${this.urlCustomer}/login`, { email, password: pass });
   }
 
   getAllCities(): Observable<City[]> {

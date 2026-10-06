@@ -78,52 +78,39 @@ namespace API.Controllers
         }
 
         [Route("login")]
-        [HttpGet]
-        public CustomersDTO Login([FromUri] string email, [FromUri] string password)
+        [HttpPost]
+        public CustomersDTO Login([FromBody] LoginRequest request)
         {
-            // 1. הדפסה ראשונית - מה הגיע מהאנגולר?
-            System.Diagnostics.Debug.WriteLine($"=== Login Attempt ===");
-            System.Diagnostics.Debug.WriteLine($"Input Email: '{email}'");
-            System.Diagnostics.Debug.WriteLine($"Input Password: '{password}'");
-
-            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
+            if (request == null ||
+                string.IsNullOrWhiteSpace(request.email) ||
+                string.IsNullOrWhiteSpace(request.password))
             {
-                System.Diagnostics.Debug.WriteLine("❌ Error: Email or Password is empty.");
                 return null;
             }
 
-            // שליפת כל הלקוחות
-            var allClients = cbl.GetAllClients();
-
-            // 2. החיפוש החכם
-            // אנחנו משתמשים ב-Trim() כדי למחוק רווחים מיותרים
-            // וב-StringComparison.OrdinalIgnoreCase כדי להתעלם מאותיות גדולות/קטנות באימייל
-            var result = allClients.FirstOrDefault(c =>
+            // Trim() removes accidental spaces; the email comparison ignores letter case
+            var result = cbl.GetAllClients().FirstOrDefault(c =>
                 c.email != null &&
-                c.email.Trim().Equals(email.Trim(), StringComparison.OrdinalIgnoreCase) &&
+                c.email.Trim().Equals(request.email.Trim(), StringComparison.OrdinalIgnoreCase) &&
                 c.password != null &&
-                c.password.Trim() == password.Trim()
+                c.password.Trim() == request.password.Trim()
             );
 
             if (result != null)
             {
-                System.Diagnostics.Debug.WriteLine($"✅ Success! Found user: {result.firstName} {result.lastName}");
-            }
-            else
-            {
-                System.Diagnostics.Debug.WriteLine("❌ Failed: No user found with these details.");
-                // הדפסת עזר - בוא נראה איזה משתמשים כן קיימים במערכת
-                System.Diagnostics.Debug.WriteLine("--- Users currently in DB: ---");
-                foreach (var u in allClients)
-                {
-                    System.Diagnostics.Debug.WriteLine($"DB User: '{u.email}' / '{u.password}'");
-                }
-                System.Diagnostics.Debug.WriteLine("------------------------------");
+                // Never send the password back to the client
+                result.password = null;
             }
 
             return result;
         }
 
         // שימי לב: אין כאן שום פונקציה שקשורה ל-Cities!
+    }
+
+    public class LoginRequest
+    {
+        public string email { get; set; }
+        public string password { get; set; }
     }
 }

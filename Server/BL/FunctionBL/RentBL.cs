@@ -73,17 +73,17 @@ namespace BL.FunctionBL
         //קבלת ההשכרות מהשבוע האחרון
         public List<RentDTO> GetRentFromThisWeek()
         {
-            return Convert(conn.GetDbSet<Rents>().ToList()).Where(c => c.startDate < (DateTime.Now.AddDays(-7))).ToList();
+            return Convert(conn.GetDbSet<Rents>().ToList()).Where(c => c.startDate >= DateTime.Now.AddDays(-7)).ToList();
         }
         //קבלת ההשכרות מהחודש האחרון
         public List<RentDTO> GetRentFromLastMounth()
         {
-            return Convert(conn.GetDbSet<Rents>().ToList()).Where(c => c.startDate <(DateTime.Now.AddDays(-30))).ToList();
+            return Convert(conn.GetDbSet<Rents>().ToList()).Where(c => c.startDate >= DateTime.Now.AddDays(-30)).ToList();
         }
         //קבלת ההשכרות שמתחילות היום
         public List<RentDTO> GetRentThatStartToday()
         {
-            return Convert(conn.GetDbSet<Rents>().ToList()).Where(c => c.startDate <=(DateTime.Now)).ToList();
+            return Convert(conn.GetDbSet<Rents>().ToList()).Where(c => c.startDate.Date == DateTime.Today).ToList();
 
         }
         //קבלת ההשכרות שמתחילות בתאריך מסוים
@@ -101,17 +101,24 @@ namespace BL.FunctionBL
         //קבלת רשימת רכבים פנויים מתאריך מסוים ועד לתאריך שני
         public List<CarsDTO> GetRentThatAvailableFromToo(DateTime start, DateTime end)
         {
-            return conn.GetDbSet<Rents>()
-                .Where(c => c.startDate >= start && c.endDate <= end)
-                .Select(r => new CarsDTO
-                {
-                    code = r.Cars.code,
-                    numSeats = r.Cars.numSeats,
-                    level = r.Cars.level,
-                    priceForDay = r.Cars.priceForDay,
-                    priceForThreeDaysAndMore = r.Cars.priceForThreeDaysAndMore
-                }).ToList();
+            // Cars that are already booked in an overlapping period
+            var busyCarCodes = conn.GetDbSet<Rents>()
+                .Where(r => r.startDate < end && r.endDate > start)
+                .Select(r => r.codeCar)
+                .Distinct()
+                .ToList();
 
+            // Every other car is available
+            return conn.GetDbSet<Cars>()
+                .Where(c => !busyCarCodes.Contains(c.code))
+                .Select(c => new CarsDTO
+                {
+                    code = c.code,
+                    numSeats = c.numSeats,
+                    level = c.level,
+                    priceForDay = c.priceForDay,
+                    priceForThreeDaysAndMore = c.priceForThreeDaysAndMore
+                }).ToList();
         }
         //קבלת רשימת רכבים ע"פ מטרת השכרה
         public List<CarsDTO> GetCarsByGaol(string goal)

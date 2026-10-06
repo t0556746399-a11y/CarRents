@@ -67,11 +67,20 @@ namespace BL.FunctionBL
         }
 
 
+        // Keeps only the last 4 digits of the card number
+        private static string MaskCard(string card)
+        {
+            if (string.IsNullOrEmpty(card) || card.Contains("*")) return card;
+            var digits = new string(card.Where(char.IsDigit).ToArray());
+            if (digits.Length <= 4) return digits;
+            return new string('*', digits.Length - 4) + digits.Substring(digits.Length - 4);
+        }
+
         public PaymentDTO Convert(Payments c2)
         {
             PaymentDTO c1 = new PaymentDTO();
            c1.code = c2.code;
-            c1.cvc = c2.cvc;
+            c1.cvc = 0;
             c1.creaditCard = c2.creaditCard;
             c1.validity = c2.validity;
             
@@ -81,8 +90,8 @@ namespace BL.FunctionBL
         {
             Payments c1 = new Payments();
             c1.code = c2.code;
-            c1.cvc = c2.cvc;
-            c1.creaditCard = c2.creaditCard;
+            c1.cvc = 0; // the CVC must never be stored
+            c1.creaditCard = MaskCard(c2.creaditCard);
             c1.validity = c2.validity;
             return c1;
         }

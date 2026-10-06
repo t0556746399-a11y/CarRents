@@ -26,7 +26,6 @@ namespace BL.FunctionBL
                 System.Diagnostics.Debug.WriteLine("=== InsertClient START ===");
                 System.Diagnostics.Debug.WriteLine($"Email: {clients.email}");
                 System.Diagnostics.Debug.WriteLine($"FirstName: {clients.firstName}");
-                System.Diagnostics.Debug.WriteLine($"password: {clients.password}");
 
                 var customer = Convert(clients);
 
@@ -60,6 +59,12 @@ namespace BL.FunctionBL
         {
             DBConnection dbCon = new DBConnection();
             try{
+                // The login response no longer contains the password, so keep the stored one when none is sent
+                if (string.IsNullOrEmpty(client.password))
+                {
+                    var existing = dbCon.GetDbSet<Customers>().FirstOrDefault(c => c.Id == client.Id);
+                    if (existing != null) client.password = existing.password;
+                }
                 dbCon.Execute<Customers>(Convert(client), DBConnection.ExecuteActions.Update);
                 return 1;
             }
